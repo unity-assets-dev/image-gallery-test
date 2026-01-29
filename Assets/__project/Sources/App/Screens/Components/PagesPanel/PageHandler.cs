@@ -3,8 +3,10 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 
+[RequireComponent(typeof(CanvasGroup))]
+
 public class PageHandler : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndDragHandler {
-    
+    [SerializeField] private CanvasGroup _group;
     private RectTransform _rectTransform;
     private Vector3 _dragPosition;
     private Vector3 _dragStart;
@@ -17,10 +19,12 @@ public class PageHandler : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
     [HideInInspector] public UnityEvent<int> OnChangeDirection;
     [HideInInspector] public UnityEvent OnFlip;
     
+    private float _lastTimer;
 
-    private void Awake() => _rectTransform = GetComponent<RectTransform>();
+    private void OnValidate() => _group = GetComponent<CanvasGroup>();
 
     private void Start() {
+        _rectTransform = GetComponent<RectTransform>();
         _width = _rectTransform.rect.width;
         _dragStart = _rectTransform.position;
     }
@@ -44,6 +48,7 @@ public class PageHandler : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
     
     public void OnBeginDrag(PointerEventData e) {
         _onTimer = false;
+        _timer = _lastTimer;
         
         _width = _rectTransform.rect.width;
         _dragStart = _rectTransform.position;
@@ -62,6 +67,7 @@ public class PageHandler : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
     }
     
     public void OnEndDrag(PointerEventData _) {
+        _timer = _lastTimer;
         
         var distance = Vector3.Distance(_rectTransform.position, _dragStart);
         var canFlip = distance >= _width * .5f;
@@ -76,6 +82,7 @@ public class PageHandler : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
         DOTween
             .Sequence()
             .Append(_rectTransform.DOMove(target, time))
+            .Join(_group.DOFade(0, time))
             .AppendCallback(() => {
                 _onTimer = true;
                 if (canFlip) {
@@ -85,10 +92,12 @@ public class PageHandler : MonoBehaviour, IBeginDragHandler, IDragHandler, IEndD
             })
             .AppendInterval(0.1f)
             .Append(_rectTransform.DOMove(_dragStart, 0))
+            .Join(_group.DOFade(1, 0))
             .Play();
     }
 
     public void Activate(float timer) {
+        _lastTimer = timer;
         _timer = timer;
         _onTimer = true;
     }

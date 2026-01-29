@@ -23,6 +23,7 @@ public class BannerPages : MonoBehaviour {
         
         _page = _pages[^1];
         _page.Activate(_autoFlipTimer);
+        _indexer.DisplayIndex(_order.IndexOf(_page), _order.Count);
     }
     
     private PageHandler GetNextPageIndex(int direction) {

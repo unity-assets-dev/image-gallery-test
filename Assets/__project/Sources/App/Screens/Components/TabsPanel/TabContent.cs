@@ -22,8 +22,9 @@ public class TabContent : MonoBehaviour {
 
     private void OnValidate() => _grid ??=  GetComponent<GridLayoutGroup>();
 
-    public void StartGallery(Action<Texture2D, bool> onSelectImage) {
+    public void StartGallery(int columns, Action<Texture2D, bool> onSelectImage) {
         _onSelectImage = onSelectImage;
+        _columns = columns;
         
         var rectTransform = GetComponent<RectTransform>();
         var cellSize = ((RectTransform)rectTransform.root).rect.width;
